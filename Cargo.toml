@@ -1,6 +1,6 @@
 [package]
 name = "sys_info"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2021"
 rust-version = "1.82"
 description = "System information and native file dialogs exposed over C ABI"

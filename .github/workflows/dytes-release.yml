@@ -119,13 +119,13 @@ jobs:
       - name: Test and publish with dytes
         shell: bash
         env:
-          DYTES_VERSION: "0.2.3"
+          DYTES_VERSION: "0.3.1"
         run: |
           set -euo pipefail
           case "${{ runner.os }}" in
             Windows) asset="dytes-windows.exe"; bin="dytes.exe"; platform="windows/dytes.exe" ;;
             Linux)   asset="dytes-linux.bin";   bin="dytes";       platform="linux/dytes.bin" ;;
-            macOS)   asset="dytes-macos.app";   bin="dytes";       platform="macos/dytes.app" ;;
+            macOS)   asset="dytes-macos.bin";   bin="dytes";       platform="macos/dytes.app" ;;
             *) echo "unsupported runner: ${{ runner.os }}" >&2; exit 1 ;;
           esac
           bin_dir="${RUNNER_TEMP}/dytes-bin"
