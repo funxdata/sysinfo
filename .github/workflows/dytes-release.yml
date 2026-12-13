@@ -119,7 +119,7 @@ jobs:
       - name: Test and publish with dytes
         shell: bash
         env:
-          DYTES_VERSION: "0.3.1"
+          DYTES_VERSION: "0.3.2"
         run: |
           set -euo pipefail
           case "${{ runner.os }}" in
