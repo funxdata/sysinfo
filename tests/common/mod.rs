@@ -6,11 +6,11 @@ use sys_info::utils::cjson::MAX_OUTPUT_LEN;
 
 pub type FfiFn = unsafe extern "C" fn(*const c_char, *mut c_char) -> i32;
 
-pub fn new_buf() -> Vec<i8> {
-    vec![0i8; MAX_OUTPUT_LEN]
+pub fn new_buf() -> Vec<c_char> {
+    vec![0 as c_char; MAX_OUTPUT_LEN]
 }
 
-pub fn read_buf(buf: &[i8]) -> String {
+pub fn read_buf(buf: &[c_char]) -> String {
     unsafe { CStr::from_ptr(buf.as_ptr()) }
         .to_str()
         .unwrap_or("")
@@ -34,7 +34,7 @@ pub fn call_no_input(f: FfiFn) -> serde_json::Value {
     call(f, None)
 }
 
-pub fn call_raw(f: FfiFn, input: *const c_char, buf: &mut [i8]) -> (i32, String) {
+pub fn call_raw(f: FfiFn, input: *const c_char, buf: &mut [c_char]) -> (i32, String) {
     let ret = unsafe { f(input, buf.as_mut_ptr()) };
     (ret, read_buf(buf))
 }
