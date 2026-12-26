@@ -28,7 +28,7 @@ jobs:
             echo "tag ${GITHUB_REF_NAME} 与 dytes.json 版本 ${version} 不一致" >&2
             exit 1
           fi
-          platforms=$(node -e "const d=require('./dytes.json');const p=Object.keys(d['platform-exports']||{});process.stdout.write(JSON.stringify(p.length?p:['windows']))")
+          platforms=$(node -e "const d=require('./dytes.json');const p=Object.keys(d['platform-exports']||{});process.stdout.write(JSON.stringify(p.length?p:['windows_x64']))")
           if [ -f CMakeLists.txt ]; then
             build=cmake
           elif [ -f Cargo.toml ]; then
@@ -48,7 +48,7 @@ jobs:
       max-parallel: 1
       matrix:
         platform: ${{ fromJson(needs.prepare.outputs.platforms) }}
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-latest' || matrix.platform == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'windows_x64' && 'windows-latest' || matrix.platform == 'linux_x64' && 'ubuntu-22.04' || matrix.platform == 'linux_arm64' && 'ubuntu-22.04-arm' || matrix.platform == 'macos_x64' && 'macos-15-intel' || matrix.platform == 'macos_arm64' && 'macos-latest' || 'ubuntu-22.04' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,11 +61,11 @@ jobs:
           components: rustfmt, clippy
 
       - name: Install Cargo build dependencies (Unix)
-        if: needs.prepare.outputs.build == 'cargo' && matrix.platform != 'windows'
+        if: needs.prepare.outputs.build == 'cargo' && matrix.platform != 'windows_x64'
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${{ matrix.platform }}" = "linux" ]; then
+          if [[ "${{ matrix.platform }}" == linux_* ]]; then
             sudo apt-get update
             sudo apt-get install -y cmake ninja-build pkg-config clang libclang-dev libwayland-dev libxkbcommon-dev libdbus-1-dev
           else
@@ -73,16 +73,16 @@ jobs:
           fi
 
       - name: Install CMake dependencies (Windows)
-        if: needs.prepare.outputs.build == 'cmake' && matrix.platform == 'windows'
+        if: needs.prepare.outputs.build == 'cmake' && matrix.platform == 'windows_x64'
         shell: pwsh
         run: choco install -y cmake ninja
 
       - name: Install CMake dependencies (Unix)
-        if: needs.prepare.outputs.build == 'cmake' && matrix.platform != 'windows'
+        if: needs.prepare.outputs.build == 'cmake' && matrix.platform != 'windows_x64'
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${{ matrix.platform }}" = "linux" ]; then
+          if [[ "${{ matrix.platform }}" == linux_* ]]; then
             sudo apt-get update
             sudo apt-get install -y cmake ninja-build pkg-config
           else
@@ -95,12 +95,12 @@ jobs:
         run: cargo build --release
 
       - name: Format check
-        if: needs.prepare.outputs.build == 'cargo' && matrix.platform == 'windows'
+        if: needs.prepare.outputs.build == 'cargo' && matrix.platform == 'windows_x64'
         shell: bash
         run: cargo fmt --check
 
       - name: Clippy
-        if: needs.prepare.outputs.build == 'cargo' && matrix.platform == 'windows'
+        if: needs.prepare.outputs.build == 'cargo' && matrix.platform == 'windows_x64'
         shell: bash
         run: cargo clippy --all-targets -- -D warnings
 
@@ -116,37 +116,16 @@ jobs:
           cmake -S . -B build -G Ninja -DBUILD_TESTS=OFF
           cmake --build build --config Release
 
-      - name: Test and publish with dytes
-        shell: bash
+      - name: Test with dytes
+        uses: dytescn/dytes@v0.3.14
+        with:
+          command: test
+          args: --json
         env:
-          DYTES_VERSION: "0.3.2"
-        run: |
-          set -euo pipefail
-          case "${{ runner.os }}" in
-            Windows) asset="dytes-windows.exe"; bin="dytes.exe"; platform="windows/dytes.exe" ;;
-            Linux)   asset="dytes-linux.bin";   bin="dytes";       platform="linux/dytes.bin" ;;
-            macOS)   asset="dytes-macos.bin";   bin="dytes";       platform="macos/dytes.app" ;;
-            *) echo "unsupported runner: ${{ runner.os }}" >&2; exit 1 ;;
-          esac
-          bin_dir="${RUNNER_TEMP}/dytes-bin"
-          mkdir -p "${bin_dir}"
-          cdn_url="https://packages.funxdata.com/core/dytes/${DYTES_VERSION}/${platform}"
-          github_url="https://github.com/dytescn/dytes/releases/download/v${DYTES_VERSION}/${asset}"
-          downloaded=0
-          # 0.2.2 起 dytes 的 GitHub Release 可能缺失，优先使用 packages CDN
-          for i in $(seq 1 6); do
-            if curl -fsSL --retry 2 --retry-all-errors --retry-delay 5 "${cdn_url}" -o "${bin_dir}/${bin}"; then
-              downloaded=1
-              break
-            fi
-            echo "CDN 下载失败（第 ${i} 次），重试..."
-            sleep 5
-          done
-          if [ "${downloaded}" -eq 0 ]; then
-            echo "CDN 下载失败，改用 GitHub Releases"
-            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "${github_url}" -o "${bin_dir}/${bin}"
-          fi
-          chmod +x "${bin_dir}/${bin}" 2>/dev/null || true
-          "${bin_dir}/${bin}" --version
-          "${bin_dir}/${bin}" test --json
-          "${bin_dir}/${bin}" publish
+          DYTES_PLATFORM: ${{ matrix.platform }}
+      - name: Publish with dytes
+        uses: dytescn/dytes@v0.3.14
+        with:
+          command: publish
+        env:
+          DYTES_PLATFORM: ${{ matrix.platform }}

@@ -37,7 +37,7 @@ struct Input {
 - 成功响应固定 `{ "code": 200, "data": <object>, "msg": "success" }`。
 - 失败响应固定 `{ "code": <errcode>, "data": null, "msg": <信息> }`。
 - 业务上的“无数据”仍使用成功响应，例如空数组、`exists: false`、对话框取消。
-- 缓冲区大小固定为 `MAX_OUTPUT_LEN`（65536 字节，含结尾 `\0`）；超长时 `write_json_out` 返回 `-2`。
+- 缓冲区大小固定为 `MAX_OUTPUT_LEN`（1048576 字节，含结尾 `\0`）；超长时 `write_json_out` 返回 `-2`。
 - `data` 必须是对象或数组，字段命名遵循 [Rust 编码规范](rust-conventions.md)。
 
 ## 返回值

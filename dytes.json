@@ -1,7 +1,7 @@
 {
   "name": "sysinfo",
   "uuid": "86a6db59-026d-4dfd-a138-a5708cfa141b",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "system information and native file dialogs",
   "keywords": [
     "sysinfo",
@@ -11,13 +11,19 @@
   "author": "funxdata",
   "type": "sys",
   "platform-exports": {
-    "windows": {
+    "windows_x64": {
       "./target/release/sys_info.dll": "sysinfo.dll"
     },
-    "linux": {
+    "linux_x64": {
       "./target/release/libsys_info.so": "sysinfo.so"
     },
-    "macos": {
+    "linux_arm64": {
+      "./target/release/libsys_info.so": "sysinfo.alib"
+    },
+    "macos_x64": {
+      "./target/release/libsys_info.dylib": "sysinfo.dylib"
+    },
+    "macos_arm64": {
       "./target/release/libsys_info.dylib": "sysinfo.dylib"
     }
   }

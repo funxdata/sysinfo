@@ -44,7 +44,7 @@ cargo test
 宿主语言加载动态库后，即可按 [FFI API](ffi-api.md) 的约定调用导出函数。例如（伪代码）：
 
 ```c
-char out[65536];
+static char out[1048576];
 int rc = post_memory_info(NULL, out);   // rc == 0，out 为 UTF-8 JSON
 ```
 

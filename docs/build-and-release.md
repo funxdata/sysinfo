@@ -55,7 +55,7 @@ cargo test
 cargo test --test ffi_dialog -- --ignored --nocapture
 ```
 
-测试通过 `tests/common/mod.rs` 直接按 C ABI 调用导出函数，并使用 65536 字节输出缓冲区，等同于真实调用方的行为。
+测试通过 `tests/common/mod.rs` 直接按 C ABI 调用导出函数，并使用 1048576 字节（1 MiB）输出缓冲区，等同于真实调用方的行为。
 
 ### Deno FFI 测试
 
@@ -97,7 +97,7 @@ deno task check
 | --- | --- |
 | `--json` | 机器可读输出；有依赖下载时结果在 stdout 最后一行 |
 | `--keep` | 保留演练目录，便于排查和加载动态库 |
-| `--platform <platform>` | 指定 `windows` / `linux` / `macos` 的导出 |
+| `--platform <platform>` | 指定平台分类（如 `windows_x64` / `linux_arm64` / `macos_x64`）的导出 |
 
 退出码：`0` 通过；`1` 依赖下载/IO 失败；`2` 参数错误；`3` 清单、导出、路径安全或锁文件校验失败。
 
@@ -114,9 +114,11 @@ deno task check
   "version": "0.1.3",
   "type": "sys",
   "platform-exports": {
-    "windows": { "./target/release/sys_info.dll": "sysinfo.dll" },
-    "linux": { "./target/release/libsys_info.so": "sysinfo.so" },
-    "macos": { "./target/release/libsys_info.dylib": "sysinfo.dylib" }
+    "windows_x64": { "./target/release/sys_info.dll": "sysinfo.dll" },
+    "linux_x64": { "./target/release/libsys_info.so": "sysinfo.so" },
+    "linux_arm64": { "./target/release/libsys_info.so": "sysinfo.alib" },
+    "macos_x64": { "./target/release/libsys_info.dylib": "sysinfo.dylib" },
+    "macos_arm64": { "./target/release/libsys_info.dylib": "sysinfo.dylib" }
   }
 }
 ```

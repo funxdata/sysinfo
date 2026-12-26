@@ -6,7 +6,7 @@ use crate::utils::errcode;
 
 /// 输出缓冲区最大长度（包括结尾 null）
 /// 调用者必须保证 `json_out` 至少有 `MAX_OUTPUT_LEN` 字节可用空间。
-pub const MAX_OUTPUT_LEN: usize = 65536;
+pub const MAX_OUTPUT_LEN: usize = 1024 * 1024;
 
 /// 将 C 字符串指针转换为 &str。
 ///

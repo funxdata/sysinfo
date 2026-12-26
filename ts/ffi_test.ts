@@ -11,7 +11,7 @@
  *   deno task test           # 仅运行本测试（要求动态库已存在）
  */
 
-const MAX_OUTPUT_LEN = 65536;
+const MAX_OUTPUT_LEN = 1048576;
 
 const LIB_NAMES = Deno.build.os === "windows"
   ? { dytes: "sysinfo.dll", local: "sys_info.dll" }
