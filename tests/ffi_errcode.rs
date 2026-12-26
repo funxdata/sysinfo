@@ -19,7 +19,7 @@ fn null_input_returns_error_json() {
 #[test]
 fn invalid_utf8_input() {
     // c_char 可能是 i8（x86）或 u8（aarch64）：-1 as c_char 统一得到 0xFF 非法 UTF-8 字节 + null 结尾
-    let bad: [std::os::raw::c_char; 2] = [-1 as std::os::raw::c_char, 0];
+    let bad: [std::os::raw::c_char; 2] = [(-1i32) as std::os::raw::c_char, 0];
     let mut buf = new_buf();
     let (ret, out) = call_raw(post_create_dir, bad.as_ptr(), &mut buf);
     assert_eq!(ret, 0);
